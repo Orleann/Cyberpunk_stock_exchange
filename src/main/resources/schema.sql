@@ -5,8 +5,8 @@ PRAGMA synchronous = NORMAL;
 -- 1. GRACZE / INWESTORZY
 CREATE TABLE IF NOT EXISTS gracze (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    login VARCHAR(20) NOT NULL UNIQUE,
-    nazwa_wyswietlana VARCHAR(20) NOT NULL,
+    login VARCHAR(20) NOT NULL UNIQUE CHECK ( length(login) <=20),
+    nazwa_wyswietlana VARCHAR(20) NOT NULL CHECK (length(nazwa_wyswietlana) <= 20),
     haslo_hash TEXT NOT NULL,
     sol TEXT NOT NULL DEFAULT '',
     saldo_gotowki NUMERIC NOT NULL DEFAULT 10000.0000 CHECK (saldo_gotowki >= 0),
@@ -16,12 +16,12 @@ CREATE TABLE IF NOT EXISTS gracze (
 -- 2. WYDARZENIA RYNKOWE
 CREATE TABLE IF NOT EXISTS wydarzenia_rynkowe (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    kod VARCHAR(20) NOT NULL UNIQUE,
+    kod VARCHAR(20) NOT NULL UNIQUE CHECK (length(kod) <= 20),
     tytul TEXT NOT NULL,
     opis TEXT NOT NULL,
-    kierunek VARCHAR(20) NOT NULL CHECK (kierunek IN ('POZYTYWNE', 'NEGATYWNE')),
+    kierunek VARCHAR(20) NOT NULL CHECK (kierunek IN ('POZYTYWNE', 'NEGATYWNE') AND length(kierunek) <= 20),
     wplyw_procentowy NUMERIC NOT NULL,
-    dotyczy_typu VARCHAR(20) CHECK (dotyczy_typu IN ('AKCJA_KORPORACJI', 'WALUTA', 'SUROWIEC') OR dotyczy_typu IS NULL),
+    dotyczy_typu VARCHAR(20) CHECK (dotyczy_typu IS NULL OR (dotyczy_typu IN ('AKCJA_KORPORACJI', 'WALUTA', 'SUROWIEC') AND length(dotyczy_typu) <= 20)),
     dotyczy_sektora TEXT,
     waga_losowania INTEGER NOT NULL DEFAULT 100 CHECK (waga_losowania > 0),
     aktywne INTEGER NOT NULL DEFAULT 1 CHECK (aktywne IN (0, 1)),
@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS wydarzenia_rynkowe (
 -- 3. TURY GRY
 CREATE TABLE IF NOT EXISTS tury (
     numer_tury INTEGER PRIMARY KEY,
-    status VARCHAR(20) NOT NULL DEFAULT 'AKTYWNA' CHECK (status IN ('AKTYWNA', 'ZAKONCZONA')),
+    status VARCHAR(20) NOT NULL DEFAULT 'AKTYWNA' CHECK (status IN ('AKTYWNA', 'ZAKONCZONA')AND length(status) <= 20),
     wylosowane_wydarzenie_id INTEGER,
     podsumowanie_tekst TEXT,
     FOREIGN KEY (wylosowane_wydarzenie_id) REFERENCES wydarzenia_rynkowe (id) ON DELETE SET NULL
@@ -43,16 +43,16 @@ CREATE TABLE IF NOT EXISTS tury (
 -- 4. AKTYWA (klasa bazowa + pola pod dziedziczenie)
 CREATE TABLE IF NOT EXISTS aktywa (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    symbol VARCHAR(20) NOT NULL UNIQUE,
+    symbol VARCHAR(20) NOT NULL UNIQUE CHECK (length(symbol) <= 20),
     nazwa TEXT NOT NULL,
-    typ_aktywa VARCHAR(20) NOT NULL CHECK (typ_aktywa IN ('AKCJA_KORPORACJI', 'WALUTA', 'SUROWIEC')),
+    typ_aktywa VARCHAR(20) NOT NULL CHECK (typ_aktywa IN ('AKCJA_KORPORACJI', 'WALUTA', 'SUROWIEC')AND length(typ_aktywa) <= 20),
     sektor TEXT,
-    jednostka VARCHAR(20) NOT NULL DEFAULT 'jedn.',
+    jednostka VARCHAR(20) NOT NULL DEFAULT 'jedn.' CHECK (length(jednostka) <= 20) ,
     cena_aktualna NUMERIC NOT NULL CHECK (cena_aktualna > 0),
     cena_poprzednia NUMERIC NOT NULL CHECK (cena_poprzednia > 0),
     cena_otwarcia_tury NUMERIC NOT NULL CHECK (cena_otwarcia_tury > 0),
     predykcja_cena NUMERIC CHECK (predykcja_cena IS NULL OR predykcja_cena > 0),
-    predykcja_trend VARCHAR(20) CHECK (predykcja_trend IN ('WZROST', 'SPADEK', 'STABILNY') OR predykcja_trend IS NULL),
+    predykcja_trend VARCHAR(20) CHECK (predykcja_trend IS NULL OR (predykcja_trend IN ('WZROST', 'SPADEK', 'STABILNY') AND length(predykcja_trend) <= 20)),
     zmiennosc_bazowa NUMERIC NOT NULL DEFAULT 0.0500 CHECK (zmiennosc_bazowa >= 0),
     CHECK (
         (typ_aktywa = 'AKCJA_KORPORACJI' AND sektor IS NOT NULL AND trim(sektor) <> '')
@@ -79,8 +79,8 @@ CREATE TABLE IF NOT EXISTS zlecenia (
     id_gracza INTEGER NOT NULL,
     id_aktywa INTEGER NOT NULL,
     id_aktywa_docelowego INTEGER,
-    typ_zlecenia VARCHAR(20) NOT NULL CHECK (typ_zlecenia IN ('KUPNO', 'SPRZEDAZ', 'WYMIANA')),
-    status VARCHAR(20) NOT NULL DEFAULT 'ZREALIZOWANE' CHECK (status IN ('OCZEKUJACE', 'ZREALIZOWANE', 'ANULOWANE', 'ODRZUCONE')),
+    typ_zlecenia VARCHAR(20) NOT NULL CHECK (typ_zlecenia IN ('KUPNO', 'SPRZEDAZ', 'WYMIANA') AND length(typ_zlecenia) <= 20),
+    status VARCHAR(20) NOT NULL DEFAULT 'ZREALIZOWANE' CHECK (status IN ('OCZEKUJACE', 'ZREALIZOWANE', 'ANULOWANE', 'ODRZUCONE')AND length(status) <= 20),
     ilosc NUMERIC NOT NULL CHECK (ilosc > 0),
     ilosc_docelowa NUMERIC CHECK (ilosc_docelowa IS NULL OR ilosc_docelowa > 0),
     cena_jednostkowa NUMERIC NOT NULL CHECK (cena_jednostkowa >= 0),
@@ -128,7 +128,7 @@ CREATE TABLE IF NOT EXISTS historia_konta (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     id_gracza INTEGER NOT NULL,
     numer_tury INTEGER,
-    kategoria VARCHAR(20) NOT NULL CHECK (kategoria IN ('LOGOWANIE', 'TRANSAKCJA', 'WYDARZENIE', 'OBSERVER', 'TURA', 'BLAD')),
+    kategoria VARCHAR(20) NOT NULL CHECK (kategoria IN ('LOGOWANIE', 'TRANSAKCJA', 'WYDARZENIE', 'OBSERVER', 'TURA', 'BLAD')AND length(kategoria) <= 20),
     tytul TEXT NOT NULL,
     szczegoly TEXT,
     zmiana_gotowki NUMERIC NOT NULL DEFAULT 0,
