@@ -1,4 +1,4 @@
-package main.model.Classes;
+package main.model.classes;
 
 public class Player {
 }
